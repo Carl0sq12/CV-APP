@@ -41,6 +41,12 @@ export default function RootLayout() {
             presentation: "modal",
           }}
         />
+        <Stack.Screen
+          name="photo"
+          options={{
+            title: "Foto",
+          }}
+        />
       </Stack>
     </CVProvider>
   );

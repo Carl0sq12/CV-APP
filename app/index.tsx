@@ -1,6 +1,14 @@
 import { useRouter } from "expo-router";
 import React from "react";
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Ionicons from '@expo/vector-icons/Ionicons';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useCVContext } from "../context/CVContext";
 
 export default function HomeScreen() {
@@ -11,133 +19,102 @@ export default function HomeScreen() {
     cvData.personalInfo.fullName && cvData.personalInfo.email;
   const hasExperience = cvData.experiences.length > 0;
   const hasEducation = cvData.education.length > 0;
-
-  const sections = [
-    {
-      id: "personal",
-      title: "Información Personal",
-      image: require("../assets/images/InfoPersonal.png"),
-      status: isPersonalInfoComplete,
-      statusText: isPersonalInfoComplete ? "✓ Completado" : "Pendiente",
-      buttonText: "Editar",
-      route: "/personal-info",
-      itemCount: null,
-    },
-    {
-      id: "experience",
-      title: "Experiencia",
-      image: require("../assets/images/Experiencia.png"),
-      status: hasExperience,
-      statusText: hasExperience ? `✓ ${cvData.experiences.length}` : "Pendiente",
-      buttonText: "Agregar",
-      route: "/experience",
-      itemCount: cvData.experiences.length,
-    },
-    {
-      id: "education",
-      title: "Educación",
-      image: require("../assets/images/educacion.png"),
-      status: hasEducation,
-      statusText: hasEducation ? `✓ ${cvData.education.length}` : "Pendiente",
-      buttonText: "Agregar",
-      route: "/education",
-      itemCount: cvData.education.length,
-    },
-  ];
+  const hasPhoto = !!cvData.personalInfo.profileImage;
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header */}
-      <View style={styles.headerSection}>
-        <Text style={styles.title}>Crea tu CV Profesional</Text>
-        <Text style={styles.subtitle}>Completa los siguientes pasos para crear tu currículum</Text>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={true}
+    >
+      <Text style={styles.title}>Crea tu CV Profesional</Text>
+
+      {/* Sección: Foto de Perfil */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View style={styles.sectionInfo}>
+            <Text style={styles.sectionTitle}>Foto de Perfil</Text>
+            <Text style={styles.status}>
+              {hasPhoto ? "✓ Agregada" : "Opcional"}
+            </Text>
+          </View>
+          {hasPhoto && cvData.personalInfo.profileImage && (
+            <Image
+              source={{ uri: cvData.personalInfo.profileImage }}
+              style={styles.thumbnail}
+            />
+          )}
+        </View>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/photo")}
+        >
+          <Text style={styles.buttonText}>
+            {hasPhoto ? "Cambiar Foto" : "Subir Foto"}
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Secciones con imágenes */}
-      <View style={styles.cardsContainer}>
-        {sections.map((section) => (
-          <TouchableOpacity
-            key={section.id}
-            style={styles.card}
-            onPress={() => router.push(section.route as any)}
-            activeOpacity={0.85}
-          >
-            {/* Imagen */}
-            <View style={styles.imageContainer}>
-              <Image
-                source={section.image}
-                style={styles.cardImage}
-                resizeMode="contain"
-              />
-            </View>
-
-            {/* Contenido */}
-            <View style={styles.cardContent}>
-              <Text style={styles.cardTitle}>{section.title}</Text>
-              
-              {/* Status Badge */}
-              <View
-                style={[
-                  styles.statusBadge,
-                  section.status && styles.statusBadgeSuccess,
-                  !section.status && styles.statusBadgePending,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.statusBadgeText,
-                    section.status && styles.statusBadgeTextSuccess,
-                  ]}
-                >
-                  {section.statusText}
-                </Text>
-              </View>
-
-              {/* Botón */}
-              <TouchableOpacity
-                style={styles.cardButton}
-                onPress={() => router.push(section.route as any)}
-              >
-                <Text style={styles.cardButtonText}>{section.buttonText}</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
-        ))}
+      {/* Sección: Información Personal */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>1. Información Personal</Text>
+        <Text style={styles.status}>
+          {isPersonalInfoComplete ? "✓ Completado" : "Pendiente"}
+        </Text>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/personal-info")}
+        >
+          <Text style={styles.buttonText}>Editar</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Botón de Vista Previa */}
-      <View style={styles.previewButtonContainer}>
+      {/* Sección: Experiencia */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>2. Experiencia</Text>
+        <Text style={styles.status}>
+          {hasExperience
+            ? `✓ ${cvData.experiences.length} agregada(s)`
+            : "Pendiente"}
+        </Text>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/experience")}
+        >
+          <Text style={styles.buttonText}>Agregar</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Sección: Educación */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>3. Educación</Text>
+        <Text style={styles.status}>
+          {hasEducation
+            ? `✓ ${cvData.education.length} agregada(s)`
+            : "Pendiente"}
+        </Text>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/education")}
+        >
+          <Text style={styles.buttonText}>Agregar</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Botón de Vista Previa - Más grande y visible */}
+      <View style={styles.previewSection}>
         <TouchableOpacity
           style={styles.previewButton}
           onPress={() => router.push("/preview")}
           activeOpacity={0.8}
         >
-          <Text style={styles.previewButtonText}>👁️ Ver Vista Previa del CV</Text>
+          <Text style={styles.previewButtonIcon}><Ionicons name="eye" size={40} color="black" /></Text>
+          <Text style={styles.previewButtonText}>Ver Vista Previa del CV</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Indicador de progreso */}
-      <View style={styles.progressContainer}>
-        <Text style={styles.progressLabel}>Progreso General</Text>
-        <View style={styles.progressBar}>
-          <View
-            style={[
-              styles.progressFill,
-              {
-                width: `${
-                  ((isPersonalInfoComplete ? 1 : 0) +
-                    (hasExperience ? 1 : 0) +
-                    (hasEducation ? 1 : 0)) *
-                  33.33
-                }%`,
-              },
-            ]}
-          />
-        </View>
-        <Text style={styles.progressText}>
-          {isPersonalInfoComplete ? 1 : 0} de 3 secciones completadas
-        </Text>
-      </View>
+      {/* Espacio adicional al final para evitar que el último elemento quede oculto */}
+      <View style={styles.bottomSpacer} />
     </ScrollView>
   );
 }
@@ -145,139 +122,94 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8f9fa",
+    backgroundColor: "#f5f5f5",
   },
-  headerSection: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
+  contentContainer: {
+    padding: 20,
+    paddingBottom: 40, // Espacio extra al final
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "bold",
+    marginBottom: 20,
     color: "#2c3e50",
-    marginBottom: 8,
+    textAlign: "center",
   },
-  subtitle: {
-    fontSize: 14,
-    color: "#7f8c8d",
-    lineHeight: 20,
-  },
-  cardsContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    gap: 16,
-  },
-  card: {
+  section: {
     backgroundColor: "#fff",
-    borderRadius: 16,
-    overflow: "hidden",
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 16,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
     elevation: 3,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 8,
   },
-  imageContainer: {
-    height: 140,
-    backgroundColor: "#f0f4f8",
-    justifyContent: "center",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    borderBottomColor: "#ecf0f1",
+  sectionInfo: {
+    flex: 1,
   },
-  cardImage: {
-    width: "100%",
-    height: "100%",
-  },
-  cardContent: {
-    padding: 16,
-  },
-  cardTitle: {
+  sectionTitle: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#2c3e50",
-    marginBottom: 12,
+    marginBottom: 8,
   },
-  statusBadge: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    alignSelf: "flex-start",
-    marginBottom: 12,
-  },
-  statusBadgeSuccess: {
-    backgroundColor: "#d4edda",
-  },
-  statusBadgePending: {
-    backgroundColor: "#fff3cd",
-  },
-  statusBadgeText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#856404",
-  },
-  statusBadgeTextSuccess: {
-    color: "#155724",
-  },
-  cardButton: {
-    backgroundColor: "#3498db",
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  cardButtonText: {
-    color: "#fff",
+  status: {
     fontSize: 14,
+    color: "#27ae60",
+    marginBottom: 12,
+  },
+  thumbnail: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 2,
+    borderColor: "#3498db",
+  },
+  button: {
+    backgroundColor: "#3498db",
+    padding: 16,
+    borderRadius: 8,
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 16,
+    textAlign: "center",
     fontWeight: "600",
   },
-  previewButtonContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+  previewSection: {
+    marginTop: 20,
+    marginBottom: 20,
   },
   previewButton: {
     backgroundColor: "#2ecc71",
-    paddingVertical: 14,
-    paddingHorizontal: 20,
+    padding: 20,
     borderRadius: 12,
-    shadowColor: "#27ae60",
-    shadowOffset: { width: 0, height: 2 },
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
-    elevation: 3,
+    elevation: 5,
+  },
+  previewButtonIcon: {
+    fontSize: 32,
+    marginBottom: 8,
   },
   previewButtonText: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: "bold",
     textAlign: "center",
   },
-  progressContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 30,
-  },
-  progressLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#2c3e50",
-    marginBottom: 8,
-  },
-  progressBar: {
-    height: 8,
-    backgroundColor: "#ecf0f1",
-    borderRadius: 4,
-    overflow: "hidden",
-    marginBottom: 8,
-  },
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#3498db",
-  },
-  progressText: {
-    fontSize: 12,
-    color: "#7f8c8d",
-    fontWeight: "500",
+  bottomSpacer: {
+    height: 20,
   },
 });
